@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Ekosistem - SEOLIS</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        /* General Styling */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --primary: #043915;
+            --secondary: #4c763b;
+            --accent1: #b0ce88;
+            --accent2: #fefc8e;
+            --white: #FFFFFF;
+            --black: #000000;
+            --light-gray: #f0f2f5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--black);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .header-logo {
+            height: 40px;
+            width: auto;
+            margin-right: 15px;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        
+        header h1 {
+            font-size: 1.1em;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        #progressInfo {
+            font-size: 0.8em;
+            color: var(--accent1);
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 100px 15px 80px 15px; /* Padding top for fixed header, bottom for footer */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        /* Start Screen */
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        #start-btn {
+            margin-top: 10px;
+        }
+
+        /* Quiz Screen */
+        #question-container {
+            text-align: left;
+        }
+        
+        #progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 25px;
+            margin-bottom: 20px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 10px;
+            background-color: var(--accent1);
+            border-radius: 25px;
+            transition: width 0.4s ease-in-out;
+        }
+
+        #question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--black);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--white);
+            border: 2px solid var(--accent1);
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            width: 100%;
+            transition: all 0.2s ease;
+            display: flex;
+        }
+        
+        .option-btn:hover:not(.selected) {
+            background-color: var(--accent2);
+            border-color: var(--secondary);
+        }
+        
+        .option-btn.selected {
+            background-color: var(--secondary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+        
+        .option-prefix {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+        
+        /* General Button Style */
+        .btn {
+            background-color: var(--secondary);
+            color: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--primary);
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* Result Screen */
+        #result-screen h2 {
+            color: var(--primary);
+            font-size: 1.8em;
+        }
+
+        #score-text {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        #score-value {
+            font-size: 3em;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+        
+        .explanation-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .explanation-item {
+            background-color: var(--light-gray);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .explanation-item p {
+            margin-bottom: 5px;
+        }
+        
+        .explanation-item .question {
+            font-weight: 600;
+        }
+        
+        .explanation-item .answer {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: var(--white);
+            text-align: center;
+            padding: 15px;
+            width: 100%;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            font-size: 0.8em;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <img id="logo" src="SEOLIS.png" alt="Logo SEOLIS" class="header-logo">
+            <div class="header-text">
+                <h1>Asesmen Biotik & Abiotik</h1>
+                <div id="progressInfo">Masukkan identitas untuk mulai</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="start-screen" class="card">
+            <h2>Selamat Datang!</h2>
+            <p style="margin-bottom: 25px;">Lengkapi identitas Anda untuk memulai asesmen.</p>
+            <div class="input-group">
+                <label for="name">Nama Lengkap:</label>
+                <input type="text" id="name" placeholder="Contoh: Budi Sanjaya">
+            </div>
+            <div class="input-group">
+                <label for="kelas">Kelas:</label>
+                <input type="text" id="kelas" placeholder="Contoh: 7A">
+            </div>
+            <div class="input-group">
+                <label for="nomor-urut">Nomor Urut:</label>
+                <input type="number" id="nomor-urut" placeholder="Contoh: 12">
+            </div>
+            <button id="start-btn" class="btn">Mulai Asesmen</button>
+        </div>
+
+        <div id="quiz-screen" class="card hidden">
+            <div id="progress-bar-container">
+                <div id="progress-bar"></div>
+            </div>
+            <div id="question-container">
+                <p id="question-text"></p>
+                <div class="options-container" id="options-container">
+                    </div>
+            </div>
+            <div class="nav-buttons">
+                 <button id="next-btn" class="btn">Selanjutnya</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="card hidden">
+            <div id="result-content">
+                <h2>Asesmen Selesai!</h2>
+                <p id="score-text">Skor Akhir Anda:</p>
+                <p id="score-value">100</p>
+                <div id="explanation-section" class="explanation-section">
+                    <h3>Pembahasan Jawaban</h3>
+                    </div>
+            </div>
+            <div class="nav-buttons" style="justify-content: center; margin-top: 30px;">
+                <button id="pdf-btn" class="btn">Unduh Hasil (PDF)</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2025 Seoludut Education Learning System
+    </footer>
+
+    <script>
+        const quizData = [
+            {
+                question: "Perhatikan komponen-komponen berikut!<br>I. Batu<br>II. Rumput<br>III. Tanah<br>IV. Burung<br>V. Cahaya matahari<br><br>Komponen yang termasuk abiotik ditunjukkan oleh nomor....",
+                options: ["I, II, dan III", "I, III, dan V", "II, III, dan IV", "II, IV, dan V"],
+                answer: "I, III, dan V",
+                explanation: "Komponen abiotik adalah komponen tidak hidup dalam ekosistem. Batu, tanah, dan cahaya matahari adalah contoh komponen abiotik. Rumput dan burung adalah komponen biotik (makhluk hidup)."
+            },
+            {
+                question: "Tumbuhan membutuhkan cahaya matahari untuk proses fotosintesis yang menghasilkan makanan. Hubungan ini menunjukkan interaksi antara....",
+                options: ["Komponen biotik dengan biotik", "Komponen abiotik dengan abiotik", "Komponen biotik dengan abiotik", "Komponen produsen dengan konsumen"],
+                answer: "Komponen biotik dengan abiotik",
+                explanation: "Interaksi ini terjadi antara tumbuhan (komponen biotik/makhluk hidup) dan cahaya matahari (komponen abiotik/benda tak hidup). Fotosintesis adalah contoh klasik dari ketergantungan komponen biotik pada abiotik."
+            },
+            {
+                question: "Perhatikan rantai makanan berikut!<br>Rumput → Belalang → Katak → Ular → Burung elang<br><br>Apabila populasi katak berkurang drastis, dampak yang paling mungkin terjadi adalah....",
+                options: ["Populasi belalang meningkat, populasi ular menurun", "Populasi rumput menurun, populasi ular meningkat", "Populasi burung elang meningkat, populasi belalang menurun", "Populasi ular meningkat, populasi belalang meningkat"],
+                answer: "Populasi belalang meningkat, populasi ular menurun",
+                explanation: "Jika populasi katak (pemangsa belalang) berkurang, maka populasi belalang (mangsa katak) akan meningkat karena predatornya berkurang. Di sisi lain, populasi ular (pemangsa katak) akan menurun karena sumber makanannya berkurang."
+            },
+            {
+                question: "Berikut adalah beberapa contoh interaksi dalam ekosistem:<br>1. Kupu-kupu menghisap nektar bunga<br>2. Tali putri menempel pada tanaman inang<br>3. Anggrek menempel pada pohon besar<br>4. Kerbau dan burung jalak di sawah<br><br>Contoh simbiosis mutualisme ditunjukkan oleh nomor....",
+                options: ["1 dan 2", "1 dan 4", "2 dan 3", "3 dan 4"],
+                answer: "1 dan 4",
+                explanation: "Simbiosis mutualisme adalah hubungan yang saling menguntungkan. Kupu-kupu mendapat nektar dan membantu penyerbukan bunga (1). Burung jalak mendapat makanan (kutu) dan kerbau terbebas dari parasit (4). Tali putri (parasitisme) dan anggrek (komensalisme) bukan mutualisme."
+            },
+            {
+                question: "Perubahan komponen abiotik yang dapat memengaruhi jumlah komponen biotik dalam sebuah ekosistem adalah....",
+                options: ["Berkurangnya pemangsa ular di hutan", "Bertambahnya populasi serangga di kebun", "Menurunnya keasaman (pH) air sungai", "Meningkatnya jumlah tumbuhan di padang rumput"],
+                answer: "Menurunnya keasaman (pH) air sungai",
+                explanation: "Keasaman (pH) air adalah komponen abiotik (faktor fisika-kimia). Perubahan pH yang drastis dapat membahayakan atau membunuh organisme air (komponen biotik) seperti ikan dan tumbuhan air. Pilihan lainnya adalah perubahan pada komponen biotik."
+            }
+        ];
+
+        // Elemen DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const nameInput = document.getElementById('name');
+        const kelasInput = document.getElementById('kelas');
+        const nomorUrutInput = document.getElementById('nomor-urut');
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const pdfBtn = document.getElementById('pdf-btn');
+
+        const progressInfo = document.getElementById('progressInfo');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        const scoreText = document.getElementById('score-text');
+        const scoreValue = document.getElementById('score-value');
+        const explanationSection = document.getElementById('explanation-section');
+
+        // Variabel Quiz
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userName = "", userClass = "", userNumber = "";
+        let userAnswers = [];
+        let startTime, endTime;
+
+        // Event Listeners
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        pdfBtn.addEventListener('click', generatePDF);
+        
+        function startQuiz() {
+            userName = nameInput.value.trim();
+            userClass = kelasInput.value.trim();
+            userNumber = nomorUrutInput.value.trim();
+
+            if (userName === "" || userClass === "" || userNumber === "") {
+                alert("Harap lengkapi semua data identitas!");
+                return;
+            }
+            
+            startTime = new Date(); 
+
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            progressInfo.innerText = `Semangat, ${userName}!`;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = quizData[currentQuestionIndex];
+            const questionNumber = currentQuestionIndex + 1;
+
+            progressInfo.innerText = `Soal ${questionNumber} dari ${quizData.length}`;
+            progressBar.style.width = `${(questionNumber / quizData.length) * 100}%`;
+            questionText.innerHTML = currentQuestion.question;
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn');
+                
+                const prefix = document.createElement('span');
+                prefix.classList.add('option-prefix');
+                prefix.innerText = String.fromCharCode(65 + index) + ".";
+                
+                const text = document.createElement('span');
+                text.innerText = option;
+
+                button.appendChild(prefix);
+                button.appendChild(text);
+
+                button.addEventListener('click', () => selectAnswer(button, option));
+                optionsContainer.appendChild(button);
+            });
+        }
+        
+        function resetState() {
+            nextBtn.disabled = true;
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+        }
+
+        // --- FUNGSI INI DIUBAH TOTAL ---
+        function selectAnswer(selectedButton, selectedOption) {
+            // 1. Hapus highlight dari semua pilihan untuk membersihkan pilihan sebelumnya.
+            Array.from(optionsContainer.children).forEach(btn => btn.classList.remove('selected'));
+
+            // 2. Beri highlight pada pilihan yang baru diklik.
+            selectedButton.classList.add('selected');
+
+            // 3. Cek apakah jawaban benar untuk disimpan di array.
+            const correctAnswer = quizData[currentQuestionIndex].answer;
+            const isCorrect = selectedOption === correctAnswer;
+
+            // 4. Simpan atau perbarui jawaban pengguna untuk soal ini.
+            //    Ini akan menimpa pilihan sebelumnya jika pengguna mengubah jawaban.
+            userAnswers[currentQuestionIndex] = {
+                question: quizData[currentQuestionIndex].question,
+                selected: selectedOption,
+                correct: correctAnswer,
+                isCorrect: isCorrect
+            };
+            
+            // 5. Aktifkan tombol "Selanjutnya" karena sudah ada jawaban yang dipilih.
+            nextBtn.disabled = false;
+        }
+        
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                if (userAnswers.length < quizData.length) {
+                    alert("Harap jawab semua pertanyaan.");
+                    return;
+                }
+                showResults();
+            }
+        }
+
+        // --- FUNGSI INI DIUBAH ---
+        function showResults() {
+            endTime = new Date();
+
+            // --- PERHITUNGAN SKOR DIPINDAH KE SINI ---
+            score = 0; // Reset skor ke 0 sebelum menghitung ulang.
+            userAnswers.forEach(ans => {
+                // Pastikan objek jawaban ada dan properti isCorrect bernilai true
+                if (ans && ans.isCorrect) {
+                    score += 100 / quizData.length;
+                }
+            });
+
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            progressInfo.innerText = "Hasil Asesmen";
+            scoreValue.innerText = Math.round(score); // Tampilkan skor yang sudah final
+            scoreText.innerText = `${userName}, skor akhir Anda adalah:`
+
+            explanationSection.innerHTML = '<h3>Pembahasan Jawaban</h3>';
+            userAnswers.forEach((ans, index) => {
+                const item = document.createElement('div');
+                item.classList.add('explanation-item');
+                
+                let borderColor = ans.isCorrect ? 'var(--secondary)' : '#c62828';
+                item.style.borderLeftColor = borderColor;
+                
+                item.innerHTML = `
+                    <p class="question"><strong>Soal ${index + 1}:</strong></p>
+                    <p>Jawaban Anda: ${ans.selected} ${ans.isCorrect ? '✔️' : '❌'}</p>
+                    <p class="answer">Jawaban Benar: ${ans.correct}</p>
+                    <p><small>${quizData[index].explanation}</small></p>
+                `;
+                explanationSection.appendChild(item);
+            });
+        }
+        
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let y = 15;
+            const margin = 15;
+            const maxWidth = doc.internal.pageSize.getWidth() - (margin * 2);
+
+            const durationInSeconds = Math.floor((endTime - startTime) / 1000);
+            const minutes = Math.floor(durationInSeconds / 60);
+            const seconds = durationInSeconds % 60;
+            const durationText = `${minutes} menit ${seconds} detik`;
+
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const dateOptions = { day: '2-digit', month: 'long', year: 'numeric' };
+
+            doc.setFontSize(18);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Hasil Asesmen Biotik & Abiotik', doc.internal.pageSize.getWidth() / 2, y, { align: 'center' });
+            y += 10;
+            doc.setLineWidth(0.5);
+            doc.line(margin, y, doc.internal.pageSize.getWidth() - margin, y);
+            y += 10;
+
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Nama         : ${userName}`, margin, y);
+            y += 7;
+            doc.text(`Kelas        : ${userClass}`, margin, y);
+            y += 7;
+            doc.text(`Nomor Urut : ${userNumber}`, margin, y);
+            y += 7;
+            doc.text(`Waktu Mulai  : ${startTime.toLocaleDateString('id-ID', dateOptions)}, ${startTime.toLocaleTimeString('id-ID', timeOptions)}`, margin, y);
+            y += 7;
+            doc.text(`Waktu Selesai: ${endTime.toLocaleDateString('id-ID', dateOptions)}, ${endTime.toLocaleTimeString('id-ID', timeOptions)}`, margin, y);
+            y += 7;
+            doc.text(`Durasi       : ${durationText}`, margin, y);
+            y += 10;
+
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Skor Akhir   : ${Math.round(score)}`, margin, y);
+            y += 10;
+            doc.line(margin, y, doc.internal.pageSize.getWidth() - margin, y);
+            y += 12;
+
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Pembahasan Jawaban', margin, y);
+            y += 10;
+
+            userAnswers.forEach((ans, index) => {
+                if (y > 270) {
+                    doc.addPage();
+                    y = 15;
+                }
+
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`Soal ${index + 1}:`, margin, y);
+                y += 6;
+
+                doc.setFont('helvetica', 'normal');
+                const cleanQuestion = ans.question.replace(/<br\s*\/?>/gi, '\n');
+                const questionLines = doc.splitTextToSize(cleanQuestion, maxWidth);
+                doc.text(questionLines, margin, y);
+                y += (questionLines.length * 5);
+
+                y += 4;
+                const status = ans.isCorrect ? '(Benar)' : '(Salah)';
+                doc.text(`Jawaban Anda: ${ans.selected} ${status}`, margin, y);
+                y += 6;
+                doc.setFont('helvetica', 'bold');
+                doc.text(`Jawaban Benar: ${ans.correct}`, margin, y);
+                y += 6;
+
+                doc.setFont('helvetica', 'normal');
+                const explanationLines = doc.splitTextToSize(quizData[index].explanation, maxWidth);
+                doc.text(explanationLines, margin, y);
+                y += (explanationLines.length * 5) + 10;
+            });
+
+            doc.save(`Hasil Asesmen - ${userName}.pdf`);
+        }
+    </script>
+</body>
+</html>
