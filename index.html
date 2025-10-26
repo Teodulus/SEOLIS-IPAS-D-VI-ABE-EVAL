@@ -263,6 +263,39 @@
             color: var(--secondary);
             font-weight: 600;
         }
+
+        /* Style untuk Konten Tambahan (Remedial/Pengayaan) */
+        #additional-content-container {
+            background-color: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            border-top: 3px solid var(--primary);
+        }
+        
+        #additional-content-container h3 {
+             color: var(--primary);
+             text-align: center;
+             margin-bottom: 15px;
+        }
+        
+        #additional-content-container h4 {
+            color: var(--primary);
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+
+        #additional-content-container p,
+        #additional-content-container li {
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        #additional-content-container ul,
+        #additional-content-container ol {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
         
         /* Footer */
         footer {
@@ -337,7 +370,13 @@
                 <div id="explanation-section" class="explanation-section">
                     <h3>Pembahasan Jawaban</h3>
                     </div>
-            </div>
+                
+                <div id="additional-content-container" class="hidden">
+                    <h3 id="additional-title"></h3>
+                    <div id="additional-content">
+                        </div>
+                </div>
+                </div>
             <div class="nav-buttons" style="justify-content: center; margin-top: 30px;">
                 <button id="pdf-btn" class="btn">Unduh Hasil (PDF)</button>
             </div>
@@ -402,6 +441,11 @@
         const scoreText = document.getElementById('score-text');
         const scoreValue = document.getElementById('score-value');
         const explanationSection = document.getElementById('explanation-section');
+        
+        // Elemen DOM baru
+        const additionalContentContainer = document.getElementById('additional-content-container');
+        const additionalTitle = document.getElementById('additional-title');
+        const additionalContent = document.getElementById('additional-content');
 
         // Variabel Quiz
         let currentQuestionIndex = 0;
@@ -409,6 +453,10 @@
         let userName = "", userClass = "", userNumber = "";
         let userAnswers = [];
         let startTime, endTime;
+        
+        // --- VARIABEL BARU ---
+        // Status siswa: 'standard', 'remedial', atau 'enrichment'
+        let userStatus = 'standard'; 
 
         // Event Listeners
         startBtn.addEventListener('click', startQuiz);
@@ -467,21 +515,19 @@
                 optionsContainer.removeChild(optionsContainer.firstChild);
             }
         }
-
-        // --- FUNGSI INI DIUBAH TOTAL ---
+        
         function selectAnswer(selectedButton, selectedOption) {
-            // 1. Hapus highlight dari semua pilihan untuk membersihkan pilihan sebelumnya.
+            // 1. Hapus highlight dari semua pilihan
             Array.from(optionsContainer.children).forEach(btn => btn.classList.remove('selected'));
 
-            // 2. Beri highlight pada pilihan yang baru diklik.
+            // 2. Beri highlight pada pilihan yang baru diklik
             selectedButton.classList.add('selected');
 
-            // 3. Cek apakah jawaban benar untuk disimpan di array.
+            // 3. Cek apakah jawaban benar
             const correctAnswer = quizData[currentQuestionIndex].answer;
             const isCorrect = selectedOption === correctAnswer;
 
-            // 4. Simpan atau perbarui jawaban pengguna untuk soal ini.
-            //    Ini akan menimpa pilihan sebelumnya jika pengguna mengubah jawaban.
+            // 4. Simpan atau perbarui jawaban pengguna untuk soal ini
             userAnswers[currentQuestionIndex] = {
                 question: quizData[currentQuestionIndex].question,
                 selected: selectedOption,
@@ -489,49 +535,57 @@
                 isCorrect: isCorrect
             };
             
-            // 5. Aktifkan tombol "Selanjutnya" karena sudah ada jawaban yang dipilih.
+            // 5. Aktifkan tombol "Selanjutnya"
             nextBtn.disabled = false;
         }
         
         function nextQuestion() {
+            // Cek apakah sudah ada jawaban
+            if (!userAnswers[currentQuestionIndex]) {
+                 alert("Harap pilih satu jawaban!");
+                 return;
+            }
+
             currentQuestionIndex++;
             if (currentQuestionIndex < quizData.length) {
                 showQuestion();
             } else {
-                if (userAnswers.length < quizData.length) {
-                    alert("Harap jawab semua pertanyaan.");
-                    return;
-                }
                 showResults();
             }
         }
 
-        // --- FUNGSI INI DIUBAH ---
+        // --- FUNGSI INI DIMODIFIKASI TOTAL ---
         function showResults() {
             endTime = new Date();
-
-            // --- PERHITUNGAN SKOR DIPINDAH KE SINI ---
-            score = 0; // Reset skor ke 0 sebelum menghitung ulang.
-            userAnswers.forEach(ans => {
-                // Pastikan objek jawaban ada dan properti isCorrect bernilai true
-                if (ans && ans.isCorrect) {
-                    score += 100 / quizData.length;
-                }
-            });
-
+            
+            // Sembunyikan layar kuis, tampilkan layar hasil
             quizScreen.classList.add('hidden');
             resultScreen.classList.remove('hidden');
-
             progressInfo.innerText = "Hasil Asesmen";
-            scoreValue.innerText = Math.round(score); // Tampilkan skor yang sudah final
-            scoreText.innerText = `${userName}, skor akhir Anda adalah:`
 
+            // Hitung skor dan jumlah jawaban benar
+            score = 0;
+            let correctAnswersCount = 0;
+            userAnswers.forEach(ans => {
+                if (ans && ans.isCorrect) {
+                    correctAnswersCount++;
+                }
+            });
+            
+            // Hitung skor akhir
+            score = (correctAnswersCount / quizData.length) * 100;
+
+            // Tampilkan skor
+            scoreValue.innerText = Math.round(score);
+            scoreText.innerText = `${userName}, skor akhir Anda adalah:`;
+
+            // Tampilkan pembahasan
             explanationSection.innerHTML = '<h3>Pembahasan Jawaban</h3>';
             userAnswers.forEach((ans, index) => {
                 const item = document.createElement('div');
                 item.classList.add('explanation-item');
                 
-                let borderColor = ans.isCorrect ? 'var(--secondary)' : '#c62828';
+                let borderColor = ans.isCorrect ? 'var(--secondary)' : '#c62828'; // Merah jika salah
                 item.style.borderLeftColor = borderColor;
                 
                 item.innerHTML = `
@@ -542,20 +596,93 @@
                 `;
                 explanationSection.appendChild(item);
             });
+
+            // --- LOGIKA BARU UNTUK REMEDIAL/PENGAYAAN ---
+            
+            // Reset status dan sembunyikan container
+            userStatus = 'standard';
+            additionalContentContainer.classList.add('hidden');
+            additionalContent.innerHTML = '';
+
+            // Syarat Remedial: 2 jawaban benar atau kurang (skor 0, 20, 40)
+            if (correctAnswersCount <= 2) {
+                userStatus = 'remedial';
+                additionalContentContainer.classList.remove('hidden');
+                additionalTitle.innerText = 'Tugas Remedial';
+                additionalContent.innerHTML = `
+                    <p style="margin-bottom: 15px;">Skor Anda belum mencapai target. Silakan kerjakan tugas remedial berikut di buku tugas untuk memperbaiki pemahaman Anda:</p>
+                    <ol>
+                        <li>Sebutkan 3 contoh komponen biotik dan 3 contoh komponen abiotik yang ada di sekitar rumahmu!</li>
+                        <li>Jelaskan dengan kalimatmu sendiri bagaimana tumbuhan dan hewan saling bergantung dalam ekosistem!</li>
+                        <li>Gambarkan contoh rantai makanan sederhana yang terdiri dari 4 organisme yang kamu ketahui!</li>
+                        <li>Apa yang terjadi jika hujan tidak turun selama berbulan-bulan? Jelaskan pengaruhnya terhadap makhluk hidup!</li>
+                    </ol>
+                `;
+            } 
+            // Syarat Pengayaan: Lebih dari 3, berarti 4 atau 5 jawaban benar (skor 80, 100)
+            else if (correctAnswersCount >= 4) {
+                userStatus = 'enrichment';
+                additionalContentContainer.classList.remove('hidden');
+                additionalTitle.innerText = 'Materi Pengayaan';
+                additionalContent.innerHTML = `
+                    <p style="margin-bottom: 15px;">Kerja bagus! Pemahaman Anda sudah sangat baik. Berikut adalah materi lanjutan untuk memperdalam pengetahuan Anda:</p>
+                    
+                    <h4>Dinamika Ekosistem dan Suksesi</h4>
+                    <p>Ekosistem bersifat dinamis dan dapat berubah seiring waktu melalui proses yang disebut <strong>suksesi</strong>. Suksesi adalah perubahan bertahap dalam komposisi spesies suatu komunitas ekosistem seiring waktu. Ada dua jenis suksesi:</p>
+                    <ul>
+                        <li><strong>Suksesi Primer:</strong> Terjadi pada area yang sebelumnya tidak memiliki komunitas, seperti area vulkanik baru atau batu telanjang.</li>
+                        <li><strong>Suksesi Sekunder:</strong> Terjadi pada area yang komunitas aslinya terganggu tetapi tanah masih utuh, seperti area bekas kebakaran hutan.</li>
+                    </ul>
+
+                    <h4>Jasa Ekosistem (Ecosystem Services)</h4>
+                    <p>Ekosistem memberikan berbagai manfaat penting bagi manusia, yang disebut <strong>jasa ekosistem</strong>:</p>
+                    <ul>
+                        <li><strong>Jasa Penyediaan:</strong> Air bersih, makanan, kayu, obat-obatan</li>
+                        <li><strong>Jasa Pengaturan:</strong> Pengendalian banjir, penyerbukan, penyerapan karbon</li>
+                        <li><strong>Jasa Budaya:</strong> Rekreasi, nilai estetika, spiritual</li>
+                        <li><strong>Jasa Pendukung:</strong> Pembentukan tanah, siklus nutrisi, produksi primer</li>
+                    </ul>
+
+                    <h4>Biogeokimia Dalam Ekosistem</h4>
+                    <p>Siklus biogeokimia adalah pergerakan unsur atau molekul melalui komponen biotik dan abiotik ekosistem:</p>
+                    <ul>
+                        <li><strong>Siklus Karbon:</strong> Pergerakan karbon antara atmosfer, lautan, dan makhluk hidup</li>
+                        <li><strong>Siklus Nitrogen:</strong> Konversi nitrogen dari udara menjadi bentuk yang dapat digunakan organisme</li>
+                        <li><strong>Siklus Fosfor:</strong> Pergerakan fosfor dari batuan ke organisme dan kembali</li>
+                        <li><strong>Siklus Air:</strong> Pergerakan air antara lautan, atmosfer, dan daratan</li>
+                    </ul>
+
+                    <h4>Proyek Pengayaan</h4>
+                    <p>Membuat model ekosistem mini dan mengamati perubahan yang terjadi selama 2 minggu. Dokumentasikan perubahan komponen biotik dan abiotik serta interaksi yang terjadi.</p>
+                `;
+            }
+            // Jika jawaban benar 3 (skor 60), userStatus tetap 'standard' dan tidak ada yg ditampilkan.
         }
         
+        // --- FUNGSI INI DIMODIFIKASI TOTAL UNTUK MENANGANI KONTEN TAMBAHAN ---
         function generatePDF() {
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
-            let y = 15;
+            let y = 15; // Posisi Y (vertikal) saat ini di PDF
             const margin = 15;
             const maxWidth = doc.internal.pageSize.getWidth() - (margin * 2);
 
+            // --- HELPER FUNCTION BARU ---
+            // Fungsi ini akan mengecek posisi Y. Jika terlalu bawah,
+            // ia akan menambah halaman baru dan mereset Y ke atas.
+            const checkAndAddPage = (currentY, marginAtas = 15) => {
+                if (currentY > 270) { // Batas bawah halaman (A4 tinggi 297mm)
+                    doc.addPage();
+                    return marginAtas; // Reset Y ke margin atas di halaman baru
+                }
+                return currentY;
+            };
+
+            // --- 1. Judul dan Info Pengguna ---
             const durationInSeconds = Math.floor((endTime - startTime) / 1000);
             const minutes = Math.floor(durationInSeconds / 60);
             const seconds = durationInSeconds % 60;
             const durationText = `${minutes} menit ${seconds} detik`;
-
             const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
             const dateOptions = { day: '2-digit', month: 'long', year: 'numeric' };
 
@@ -569,18 +696,12 @@
 
             doc.setFontSize(12);
             doc.setFont('helvetica', 'normal');
-            doc.text(`Nama         : ${userName}`, margin, y);
-            y += 7;
-            doc.text(`Kelas        : ${userClass}`, margin, y);
-            y += 7;
-            doc.text(`Nomor Urut : ${userNumber}`, margin, y);
-            y += 7;
-            doc.text(`Waktu Mulai  : ${startTime.toLocaleDateString('id-ID', dateOptions)}, ${startTime.toLocaleTimeString('id-ID', timeOptions)}`, margin, y);
-            y += 7;
-            doc.text(`Waktu Selesai: ${endTime.toLocaleDateString('id-ID', dateOptions)}, ${endTime.toLocaleTimeString('id-ID', timeOptions)}`, margin, y);
-            y += 7;
-            doc.text(`Durasi       : ${durationText}`, margin, y);
-            y += 10;
+            doc.text(`Nama         : ${userName}`, margin, y); y += 7;
+            doc.text(`Kelas        : ${userClass}`, margin, y); y += 7;
+            doc.text(`Nomor Urut : ${userNumber}`, margin, y); y += 7;
+            doc.text(`Waktu Mulai  : ${startTime.toLocaleDateString('id-ID', dateOptions)}, ${startTime.toLocaleTimeString('id-ID', timeOptions)}`, margin, y); y += 7;
+            doc.text(`Waktu Selesai: ${endTime.toLocaleDateString('id-ID', dateOptions)}, ${endTime.toLocaleTimeString('id-ID', timeOptions)}`, margin, y); y += 7;
+            doc.text(`Durasi       : ${durationText}`, margin, y); y += 10;
 
             doc.setFont('helvetica', 'bold');
             doc.text(`Skor Akhir   : ${Math.round(score)}`, margin, y);
@@ -588,21 +709,18 @@
             doc.line(margin, y, doc.internal.pageSize.getWidth() - margin, y);
             y += 12;
 
+            // --- 2. Pembahasan Jawaban ---
             doc.setFontSize(14);
             doc.setFont('helvetica', 'bold');
             doc.text('Pembahasan Jawaban', margin, y);
             y += 10;
 
             userAnswers.forEach((ans, index) => {
-                if (y > 270) {
-                    doc.addPage();
-                    y = 15;
-                }
+                y = checkAndAddPage(y); // Cek halaman sebelum menambah soal
 
                 doc.setFontSize(11);
                 doc.setFont('helvetica', 'bold');
-                doc.text(`Soal ${index + 1}:`, margin, y);
-                y += 6;
+                doc.text(`Soal ${index + 1}:`, margin, y); y += 6;
 
                 doc.setFont('helvetica', 'normal');
                 const cleanQuestion = ans.question.replace(/<br\s*\/?>/gi, '\n');
@@ -612,18 +730,123 @@
 
                 y += 4;
                 const status = ans.isCorrect ? '(Benar)' : '(Salah)';
-                doc.text(`Jawaban Anda: ${ans.selected} ${status}`, margin, y);
-                y += 6;
+                doc.text(`Jawaban Anda: ${ans.selected} ${status}`, margin, y); y += 6;
                 doc.setFont('helvetica', 'bold');
-                doc.text(`Jawaban Benar: ${ans.correct}`, margin, y);
-                y += 6;
+                doc.text(`Jawaban Benar: ${ans.correct}`, margin, y); y += 6;
 
                 doc.setFont('helvetica', 'normal');
                 const explanationLines = doc.splitTextToSize(quizData[index].explanation, maxWidth);
                 doc.text(explanationLines, margin, y);
-                y += (explanationLines.length * 5) + 10;
+                y += (explanationLines.length * 5) + 10; // Jarak antar soal
             });
 
+            // --- 3. KONTEN TAMBAHAN (REMEDIAL/PENGAYAAN) ---
+            y = checkAndAddPage(y, 25); // Cek halaman setelah pembahasan
+
+            if (userStatus === 'remedial') {
+                doc.setLineWidth(0.5);
+                doc.line(margin, y, doc.internal.pageSize.getWidth() - margin, y);
+                y += 10;
+                y = checkAndAddPage(y);
+
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Tugas Remedial', doc.internal.pageSize.getWidth() / 2, y, { align: 'center' });
+                y += 10;
+                
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'normal');
+                
+                const remedialIntro = "Skor Anda belum mencapai target. Silakan kerjakan tugas remedial berikut untuk memperbaiki pemahaman Anda:";
+                let lines = doc.splitTextToSize(remedialIntro, maxWidth);
+                doc.text(lines, margin, y);
+                y += (lines.length * 5) + 5;
+
+                const remedialQuestions = [
+                    "1. Sebutkan 3 contoh komponen biotik dan 3 contoh komponen abiotik yang ada di sekitar rumahmu!",
+                    "2. Jelaskan dengan kalimatmu sendiri bagaimana tumbuhan dan hewan saling bergantung dalam ekosistem!",
+                    "3. Gambarkan contoh rantai makanan sederhana yang terdiri dari 4 organisme yang kamu ketahui!",
+                    "4. Apa yang terjadi jika hujan tidak turun selama berbulan-bulan? Jelaskan pengaruhnya terhadap makhluk hidup!"
+                ];
+
+                remedialQuestions.forEach(q => {
+                    y = checkAndAddPage(y);
+                    lines = doc.splitTextToSize(q, maxWidth);
+                    doc.text(lines, margin, y);
+                    y += (lines.length * 5) + 5; // Jarak antar soal
+                });
+
+            } else if (userStatus === 'enrichment') {
+                doc.setLineWidth(0.5);
+                doc.line(margin, y, doc.internal.pageSize.getWidth() - margin, y);
+                y += 10;
+                y = checkAndAddPage(y);
+
+                doc.setFontSize(14);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Materi Pengayaan', doc.internal.pageSize.getWidth() / 2, y, { align: 'center' });
+                y += 10;
+                
+                const enrichmentIntro = "Kerja bagus! Pemahaman Anda sudah sangat baik. Berikut adalah materi lanjutan untuk memperdalam pengetahuan Anda:";
+                let lines = doc.splitTextToSize(enrichmentIntro, maxWidth);
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'normal');
+                doc.text(lines, margin, y);
+                y += (lines.length * 5) + 5;
+
+                // Helper untuk mencetak teks pengayaan ke PDF
+                const addPdfTitle = (text) => {
+                    y = checkAndAddPage(y, 20);
+                    doc.setFontSize(12);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(text, margin, y);
+                    y += 7;
+                };
+                const addPdfParagraph = (text) => {
+                    y = checkAndAddPage(y);
+                    doc.setFontSize(11);
+                    doc.setFont('helvetica', 'normal');
+                    const lines = doc.splitTextToSize(text, maxWidth);
+                    doc.text(lines, margin, y);
+                    y += (lines.length * 5) + 4;
+                };
+                const addPdfListItem = (text) => {
+                    y = checkAndAddPage(y);
+                    doc.setFontSize(11);
+                    doc.setFont('helvetica', 'normal');
+                    const lines = doc.splitTextToSize(text, maxWidth - 5); // Indent
+                    doc.text("• ", margin, y);
+                    doc.text(lines, margin + 5, y);
+                    y += (lines.length * 5) + 2;
+                };
+                
+                addPdfTitle('Dinamika Ekosistem dan Suksesi');
+                addPdfParagraph('Ekosistem bersifat dinamis dan dapat berubah seiring waktu melalui proses yang disebut suksesi. Suksesi adalah perubahan bertahap dalam komposisi spesies suatu komunitas ekosistem seiring waktu. Ada dua jenis suksesi:');
+                addPdfListItem('Suksesi Primer: Terjadi pada area yang sebelumnya tidak memiliki komunitas, seperti area vulkanik baru atau batu telanjang.');
+                addPdfListItem('Suksesi Sekunder: Terjadi pada area yang komunitas aslinya terganggu tetapi tanah masih utuh, seperti area bekas kebakaran hutan.');
+                
+                y += 5;
+                addPdfTitle('Jasa Ekosistem (Ecosystem Services)');
+                addPdfParagraph('Ekosistem memberikan berbagai manfaat penting bagi manusia, yang disebut jasa ekosistem:');
+                addPdfListItem('Jasa Penyediaan: Air bersih, makanan, kayu, obat-obatan');
+                addPdfListItem('Jasa Pengaturan: Pengendalian banjir, penyerbukan, penyerapan karbon');
+                addPdfListItem('Jasa Budaya: Rekreasi, nilai estetika, spiritual');
+                addPdfListItem('Jasa Pendukung: Pembentukan tanah, siklus nutrisi, produksi primer');
+
+                y += 5;
+                addPdfTitle('Biogeokimia Dalam Ekosistem');
+                addPdfParagraph('Siklus biogeokimia adalah pergerakan unsur atau molekul melalui komponen biotik dan abiotik ekosistem:');
+                addPdfListItem('Siklus Karbon: Pergerakan karbon antara atmosfer, lautan, dan makhluk hidup');
+                addPdfListItem('Siklus Nitrogen: Konversi nitrogen dari udara menjadi bentuk yang dapat digunakan organisme');
+                addPdfListItem('Siklus Fosfor: Pergerakan fosfor dari batuan ke organisme dan kembali');
+                addPdfListItem('Siklus Air: Pergerakan air antara lautan, atmosfer, dan daratan');
+
+                y += 5;
+                addPdfTitle('Proyek Pengayaan');
+                addPdfParagraph('Membuat model ekosistem mini dan mengamati perubahan yang terjadi selama 2 minggu. Dokumentasikan perubahan komponen biotik dan abiotik serta interaksi yang terjadi.');
+            }
+            
+            // --- 4. Simpan PDF ---
             doc.save(`Hasil Asesmen - ${userName}.pdf`);
         }
     </script>
